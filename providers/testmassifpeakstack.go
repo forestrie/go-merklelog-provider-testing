@@ -515,5 +515,6 @@ func StoragePeakStackHeight4Massif2to3Size63Test(
 	badHash[0] ^= 0x01
 	ok, err = mmr.VerifyInclusion(
 		&mc3, sha256.New(), mmrSizeB, badHash, iPeakNode30, proof)
-	assert.False(t, ok && err == nil)
+	assert.False(t, ok)
+	assert.ErrorIs(t, err, mmr.ErrVerifyInclusionFailed)
 }
