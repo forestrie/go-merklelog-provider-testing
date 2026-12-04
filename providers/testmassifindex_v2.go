@@ -36,14 +36,15 @@ func StorageMassifV2IndexRoundTripTest(tc mmrtesting.ProviderTestContext, factor
 	mc, err := massifs.GetAppendContext(ctx, builder.ObjectReader, epoch, massifHeight)
 	require.NoError(t, err)
 
-	// MMR leaf hash is independent of the v2 index `valueBytes`.
-	leafHash := sha256.Sum256([]byte("mmr-leaf-0"))
-	_, err = mc.AddIndexedEntry(leafHash[:])
-	require.NoError(t, err)
-
-	// v2 index key+valueBytes.
+	// v2 index key+valueBytes. The valueBytes are the entry-digest, which the
+	// leaf commits to together with the idtimestamp (ts-leaf-data) and the
+	// index it is stored at (draft -01 section 4.3), so the leaf table row
+	// rebuilds the leaf.
 	idTimestamp := uint64(1)
 	valueBytes := sha256.Sum256([]byte("value-bytes-0"))
+
+	_, err = mc.AddIndexedEntry(massifs.NewTsLeafData(idTimestamp), valueBytes[:])
+	require.NoError(t, err)
 
 	// Provide 3 stored extras. extra1 will be truncated to 24B in the on-disk leaf record.
 	extra1 := bytes.Repeat([]byte{0xA1}, massifs.ValueBytes)

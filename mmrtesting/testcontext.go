@@ -2,7 +2,6 @@ package mmrtesting
 
 import (
 	"context"
-	"crypto/sha256"
 	"errors"
 	"fmt"
 	"testing"
@@ -228,8 +227,8 @@ func (tc *TestContext[E]) CommitLeaves(
 		// mmrIndex is equal to the count of all nodes
 		generated.MMRIndices = append(generated.MMRIndices, mc.RangeCount())
 
-		_, err = mc.AddHashedLeaf(
-			sha256.New(), addArgs.ID, nil, addArgs.LogID, addArgs.AppID, addArgs.Value)
+		_, err = mc.AddEntry(
+			massifs.NewTsLeafData(addArgs.ID), addArgs.ID, nil, addArgs.LogID, addArgs.AppID, addArgs.Value)
 		if errors.Is(err, massifs.ErrMassifFull) {
 			err = massifs.CommitContext(ctx, builder.ObjectWriter, &mc)
 			if err != nil {
@@ -243,8 +242,8 @@ func (tc *TestContext[E]) CommitLeaves(
 			}
 
 			// Remember to add the leaf we failed to add above
-			_, err = mc.AddHashedLeaf(
-				sha256.New(), addArgs.ID, nil, addArgs.LogID, addArgs.AppID, addArgs.Value)
+			_, err = mc.AddEntry(
+				massifs.NewTsLeafData(addArgs.ID), addArgs.ID, nil, addArgs.LogID, addArgs.AppID, addArgs.Value)
 			if err != nil {
 				return generated, err
 			}

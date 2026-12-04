@@ -498,14 +498,23 @@ func StoragePeakStackHeight4Massif2to3Size63Test(
 	assert.Equal(t, mc3.PeakStackMap[iPeakNode30], iStack30)
 	assert.Equal(t, mc3.PeakStackMap[iPeakNode45], iStack45)
 
-	proof, err := mmr.InclusionProofBagged(mmrSizeB, &mc3, sha256.New(), iPeakNode30)
-	require.NoError(t, err)
-
+	// The node read through the peak stack must still reach the MMR(mmrSizeB)
+	// root: verify it with the -01 single-peak inclusion verifier.
 	peakHash, err := mc3.Get(iPeakNode30)
 	require.NoError(t, err)
 
-	root, err := mmr.GetRoot(mmrSizeB, &mc3, sha256.New())
+	proof, err := mmr.InclusionProof(&mc3, mmrSizeB-1, iPeakNode30)
 	require.NoError(t, err)
-	ok = mmr.VerifyInclusionBagged(mmrSizeB, sha256.New(), peakHash, 30, proof, root)
+	ok, err = mmr.VerifyInclusion(
+		&mc3, sha256.New(), mmrSizeB, peakHash, iPeakNode30, proof)
+	require.NoError(t, err)
 	assert.True(t, ok)
+
+	// A peak hash with one flipped bit must not verify.
+	badHash := bytes.Clone(peakHash)
+	badHash[0] ^= 0x01
+	ok, err = mmr.VerifyInclusion(
+		&mc3, sha256.New(), mmrSizeB, badHash, iPeakNode30, proof)
+	assert.False(t, ok)
+	assert.ErrorIs(t, err, mmr.ErrVerifyInclusionFailed)
 }
