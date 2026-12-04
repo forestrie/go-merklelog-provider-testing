@@ -2,7 +2,6 @@ package providers
 
 import (
 	"bytes"
-	"crypto/sha256"
 
 	"github.com/forestrie/go-merklelog-provider-testing/mmrtesting"
 	"github.com/forestrie/go-merklelog/massifs"
@@ -498,14 +497,17 @@ func StoragePeakStackHeight4Massif2to3Size63Test(
 	assert.Equal(t, mc3.PeakStackMap[iPeakNode30], iStack30)
 	assert.Equal(t, mc3.PeakStackMap[iPeakNode45], iStack45)
 
-	proof, err := mmr.InclusionProofBagged(mmrSizeB, &mc3, sha256.New(), iPeakNode30)
-	require.NoError(t, err)
-
+	// The stacked peak is a peak of the accumulator of MMR(mmrSizeB). The
+	// bagged-root proof this used to check is gone from the mmr module: neither
+	// -00 nor -01 verifies against a single bagged root.
 	peakHash, err := mc3.Get(iPeakNode30)
 	require.NoError(t, err)
 
-	root, err := mmr.GetRoot(mmrSizeB, &mc3, sha256.New())
+	accumulator, err := mmr.PeakHashes(&mc3, mmrSizeB-1)
 	require.NoError(t, err)
-	ok = mmr.VerifyInclusionBagged(mmrSizeB, sha256.New(), peakHash, 30, proof, root)
+	ok = false
+	for _, peak := range accumulator {
+		ok = ok || bytes.Equal(peak, peakHash)
+	}
 	assert.True(t, ok)
 }
