@@ -17,8 +17,8 @@ require (
 	github.com/datatrails/go-datatrails-common v0.30.0
 	github.com/forestrie/go-merklelog-datatrails v0.0.0-00010101000000-000000000000
 	github.com/forestrie/go-merklelog/bloom v0.0.0-20251222122030-95beade3d4ef
-	github.com/forestrie/go-merklelog/massifs v0.0.2
-	github.com/forestrie/go-merklelog/mmr v0.0.2
+	github.com/forestrie/go-merklelog/massifs v0.9.0
+	github.com/forestrie/go-merklelog/mmr v0.6.0
 	github.com/forestrie/go-merklelog/urkle v0.0.0-20251222122030-95beade3d4ef
 	github.com/google/uuid v1.6.0
 	github.com/stretchr/testify v1.11.1
